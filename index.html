@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexSearch — UK Legal Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:           #131313;
+      --bg-surface:   #1c1c1c;
+      --bg-card:      #222222;
+      --bg-input:     #181818;
+      --border:       #2e2e2e;
+      --border-focus: #07b9ff44;
+      --primary:      #07b9ff;
+      --primary-dim:  #006bb4;
+      --primary-glow: #07b9ff22;
+      --text:         #e8e8e8;
+      --text-muted:   #888;
+      --text-dim:     #555;
+      --radius:       10px;
+      --radius-lg:    16px;
+      --transition:   0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body:    'IBM Plex Sans', sans-serif;
+      --font-mono:    'IBM Plex Mono', monospace;
+    }
+
+```
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-weight: 400;
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── Background texture ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% 10%, #006bb414 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 80%, #07b9ff0a 0%, transparent 55%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Layout ── */
+.shell {
+  position: relative;
+  z-index: 1;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 20px 80px;
+}
+
+/* ── Header ── */
+header {
+  padding: 52px 0 40px;
+  text-align: center;
+  animation: fadeDown 0.7s ease both;
+}
+
+.logo-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.logo-icon {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dim) 100%);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 0 20px var(--primary-glow);
+}
+
+.logo-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+
+h1 span {
+  color: var(--primary);
+}
+
+.subtitle {
+  font-size: 15px;
+  color: var(--text-muted);
+  font-weight: 300;
+  letter-spacing: 0.01em;
+}
+
+/* ── Tab switcher ── */
+.tab-bar {
+  display: flex;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 5px;
+  gap: 4px;
+  margin-bottom: 28px;
+  animation: fadeUp 0.6s 0.15s ease both;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.tab-btn:hover {
+  color: var(--text);
+  background: var(--bg-card);
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, var(--primary-dim), #005fa0);
+  color: #fff;
+  box-shadow: 0 2px 16px #006bb430;
+}
+
+.tab-btn .tab-icon { font-size: 16px; }
+
+/* ── Panels ── */
+.panel { display: none; animation: fadeUp 0.4s ease both; }
+.panel.active { display: block; }
+
+/* ── Section card ── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 16px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.card-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--primary-glow);
+  border: 1px solid var(--primary)30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.card-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+/* ── Form elements ── */
+.field {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 7px;
+}
+
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  padding: 13px 16px;
+  min-height: 48px;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--border-focus);
+  background: #1a1a1a;
+}
+
+input::placeholder { color: var(--text-dim); }
+textarea { resize: vertical; min-height: 80px; }
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+select option {
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+/* ── Row grids ── */
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+@media (max-width: 580px) {
+  .row-2, .row-3 { grid-template-columns: 1fr; gap: 10px; }
+}
+
+/* ── Checkbox group ── */
+.checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.checkbox-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-muted);
+  transition: border-color var(--transition), color var(--transition), background var(--transition);
+  min-height: 40px;
+  user-select: none;
+}
+
+.checkbox-pill input { display: none; }
+
+.checkbox-pill:hover {
+  border-color: var(--primary-dim);
+  color: var(--text);
+}
+
+.checkbox-pill:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-glow);
+  color: var(--primary);
+}
+
+.checkbox-pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+  transition: opacity var(--transition);
+}
+
+.checkbox-pill:has(input:checked) .dot { opacity: 1; }
+
+/* ── Divider ── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 20px 0;
+}
+
+/* ── Help text ── */
+.help {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 5px;
+}
+
+/* ── Action buttons ── */
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all var(--transition);
+  min-height: 48px;
+  padding: 12px 22px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dim) 100%);
+  color: #000;
+  box-shadow: 0 2px 20px #07b9ff30;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 4px 28px #07b9ff50;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  color: var(--text);
+  border-color: var(--primary-dim);
+  background: var(--bg-card);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  padding: 12px 14px;
+}
+
+.btn-ghost:hover {
+  color: var(--primary);
+  border-color: var(--border);
+}
+
+/* ── URL Preview ── */
+.url-preview {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-top: 20px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  word-break: break-all;
+  line-height: 1.6;
+  min-height: 48px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: border-color var(--transition);
+}
+
+.url-preview.has-url { border-color: var(--primary)44; color: var(--primary); }
+.url-preview-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+
+/* ── Info callout ── */
+.callout {
+  background: #07b9ff0a;
+  border: 1px solid #07b9ff25;
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.callout strong { color: var(--primary); }
+
+/* ── Footer ── */
+footer {
+  text-align: center;
+  padding: 32px 0 0;
+  font-size: 12px;
+  color: var(--text-dim);
+  border-top: 1px solid var(--border);
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+
+footer a { color: var(--text-dim); text-decoration: none; }
+footer a:hover { color: var(--primary); }
+
+/* ── Animations ── */
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Mobile tweaks ── */
+@media (max-width: 480px) {
+  .shell { padding: 0 14px 60px; }
+  header { padding: 36px 0 28px; }
+  .card { padding: 20px 16px; }
+  .actions { flex-direction: column; }
+  .btn { width: 100%; justify-content: center; }
+  .tab-btn { font-size: 12px; padding: 10px 8px; gap: 5px; }
+  .tab-btn .tab-label { display: none; }
+}
+
+@media (max-width: 360px) {
+  h1 { font-size: 1.7rem; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+```
+
+  </style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- Header -->
+
+  <header>
+    <div class="logo-mark">
+      <div class="logo-icon">⚖</div>
+      <span class="logo-text">LexSearch</span>
+    </div>
+    <h1>UK Legal <span>Research</span></h1>
+    <p class="subtitle">Advanced search builder for BAILII &amp; Legislation.gov.uk</p>
+  </header>
+
+  <!-- Tab bar -->
+
+  <div class="tab-bar" role="tablist">
+    <button class="tab-btn active" role="tab" data-tab="bailii" onclick="switchTab('bailii')">
+      <span class="tab-icon">🏛</span>
+      <span class="tab-label">BAILII Case Law</span>
+    </button>
+    <button class="tab-btn" role="tab" data-tab="legislation" onclick="switchTab('legislation')">
+      <span class="tab-icon">📜</span>
+      <span class="tab-label">Legislation.gov.uk</span>
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       PANEL: BAILII
+  ═══════════════════════════════════════ -->
+
+  <div class="panel active" id="panel-bailii">
+
+```
+<div class="callout">
+  <strong>BAILII</strong> — British and Irish Legal Information Institute. Search case law from courts across England &amp; Wales, Scotland, Northern Ireland, and Ireland.
+</div>
+
+<!-- Keywords -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon">🔍</div>
+    <div>
+      <div class="card-title">Keywords &amp; Phrases</div>
+      <div class="card-desc">Full-text search terms</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>All of these words</label>
+    <input type="text" id="b-all" placeholder="e.g. negligence duty care" oninput="buildBailii()" />
+    <div class="help">All words must appear in the judgment</div>
+  </div>
+
+  <div class="row-2">
+    <div class="field">
+      <label>Exact phrase</label>
+      <input type="text" id="b-phrase" placeholder="e.g. reasonable man" oninput="buildBailii()" />
+    </div>
+    <div class="field">
+      <label>Any of these words</label>
+      <input type="text" id="b-any" placeholder="e.g. claimant appellant" oninput="buildBailii()" />
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Exclude these words</label>
+    <input type="text" id="b-exclude" placeholder="e.g. contract employment" oninput="buildBailii()" />
+  </div>
+</div>
+
+<!-- Parties & Citation -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon">👤</div>
+    <div>
+      <div class="card-title">Parties &amp; Citation</div>
+      <div class="card-desc">Filter by case name or neutral citation</div>
+    </div>
+  </div>
+
+  <div class="row-2">
+    <div class="field">
+      <label>Party name contains</label>
+      <input type="text" id="b-party" placeholder="e.g. Smith" oninput="buildBailii()" />
+    </div>
+    <div class="field">
+      <label>Neutral citation</label>
+      <input type="text" id="b-citation" placeholder="e.g. [2022] EWCA Civ" oninput="buildBailii()" />
+    </div>
+  </div>
+</div>
+
+<!-- Court & Date -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon">🏛</div>
+    <div>
+      <div class="card-title">Court &amp; Date Range</div>
+      <div class="card-desc">Narrow by jurisdiction and time period</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Jurisdiction / Database</label>
+    <select id="b-db" onchange="buildBailii()">
+      <option value="">— All jurisdictions —</option>
+      <optgroup label="England &amp; Wales">
+        <option value="EWCA/Civ">Court of Appeal (Civil)</option>
+        <option value="EWCA/Crim">Court of Appeal (Criminal)</option>
+        <option value="EWHC/Admin">High Court (Admin)</option>
+        <option value="EWHC/Ch">High Court (Chancery)</option>
+        <option value="EWHC/Comm">High Court (Commercial)</option>
+        <option value="EWHC/Fam">High Court (Family)</option>
+        <option value="EWHC/KB">High Court (King's Bench)</option>
+        <option value="EWHC/Pat">High Court (Patents)</option>
+        <option value="EWHC/TCC">High Court (TCC)</option>
+        <option value="UKSC">UK Supreme Court</option>
+        <option value="UKHL">House of Lords</option>
+        <option value="UKUT">Upper Tribunal</option>
+        <option value="EAT">Employment Appeal Tribunal</option>
+      </optgroup>
+      <optgroup label="Scotland">
+        <option value="ScotCS/CSOH">Court of Session (Outer House)</option>
+        <option value="ScotCS/CSIH">Court of Session (Inner House)</option>
+        <option value="ScotHC/HCJ">High Court of Justiciary</option>
+      </optgroup>
+      <optgroup label="Northern Ireland">
+        <option value="NIQB">NI High Court</option>
+        <option value="NICA">NI Court of Appeal</option>
+      </optgroup>
+      <optgroup label="Ireland">
+        <option value="IEHC">Irish High Court</option>
+        <option value="IECA">Irish Court of Appeal</option>
+        <option value="IESC">Irish Supreme Court</option>
+      </optgroup>
+      <optgroup label="European">
+        <option value="EUECJ">Court of Justice (CJEU)</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <div class="row-2">
+    <div class="field">
+      <label>Year from</label>
+      <input type="number" id="b-yr-from" placeholder="e.g. 2010" min="1800" max="2026" oninput="buildBailii()" />
+    </div>
+    <div class="field">
+      <label>Year to</label>
+      <input type="number" id="b-yr-to" placeholder="e.g. 2024" min="1800" max="2026" oninput="buildBailii()" />
+    </div>
+  </div>
+</div>
+
+<!-- Sort & results -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon">⚙</div>
+    <div>
+      <div class="card-title">Display Options</div>
+    </div>
+  </div>
+  <div class="row-2">
+    <div class="field">
+      <label>Sort by</label>
+      <select id="b-sort" onchange="buildBailii()">
+        <option value="">Relevance (default)</option>
+        <option value="date">Date (newest first)</option>
+        <option value="date_asc">Date (oldest first)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Results per page</label>
+      <select id="b-results" onchange="buildBailii()">
+        <option value="">10 (default)</option>
+        <option value="25">25</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- URL preview -->
+<div class="url-preview" id="b-preview">
+  <span class="url-preview-label">URL</span>
+  <span id="b-preview-text">Fill in the fields above to generate your search URL…</span>
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" onclick="launchBailii()">
+    <span>🔍</span> Search BAILII
+  </button>
+  <button class="btn btn-secondary" onclick="copyUrl('b-preview-text')">
+    <span>📋</span> Copy URL
+  </button>
+  <button class="btn btn-ghost" onclick="clearPanel('bailii')">
+    ✕ Clear
+  </button>
+</div>
+```
+
+  </div><!-- /panel-bailii -->
+
+  <!-- ═══════════════════════════════════════
+       PANEL: LEGISLATION
+  ═══════════════════════════════════════ -->
+
+  <div class="panel" id="panel-legislation">
+
+```
+<div class="callout">
+  <strong>Legislation.gov.uk</strong> — The official UK statute database. Search Acts of Parliament, Statutory Instruments, Scottish Parliament legislation, and more.
+</div>
+
+<!-- Keywords -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon">🔍</div>
+    <div>
+      <div class="card-title">Keywords &amp; Title</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Search terms</label>
+    <input type="text" id="l-query" placeholder="e.g. housing benefit local authority" oninput="buildLeg()" />
+    <div class="help">Searches within the text of legislation</div>
+  </div>
+
+  <div class="field">
+    <label>Title contains</label>
+    <input type="text" id="l-title" placeholder="e.g. Companies Act" oninput="buildLeg()" />
+  </div>
+</div>
+
+<!-- Type & Jurisdiction -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon">📂</div>
+    <div>
+      <div class="card-title">Legislation Type</div>
+      <div class="card-desc">Select one or more types</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Primary type</label>
+    <select id="l-type" onchange="buildLeg()">
+      <option value="">— All types —</option>
+      <option value="ukpga">UK Public General Act</option>
+      <option value="ukla">UK Local Act</option>
+      <option value="ukppa">UK Private and Personal Act</option>
+      <option value="uksi">UK Statutory Instrument</option>
+      <option value="ukdsi">UK Draft Statutory Instrument</option>
+      <option value="ukmd">UK Ministerial Direction</option>
+      <option value="ukmo">UK Ministerial Order</option>
+      <option value="nia">Northern Ireland Act</option>
+      <option value="nisr">NI Statutory Rule</option>
+      <option value="asp">Act of the Scottish Parliament</option>
+      <option value="ssi">Scottish Statutory Instrument</option>
+      <option value="asc">Act of Senedd Cymru</option>
+      <option value="wsi">Wales Statutory Instrument</option>
+      <option value="mwa">Measure of the National Assembly for Wales</option>
+      <option value="eudn">EU Decision</option>
+      <option value="eudr">EU Directive</option>
+      <option value="eur">EU Regulation</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>Jurisdiction</label>
+    <div class="checkbox-group" id="l-jurisdiction">
+      <label class="checkbox-pill">
+        <input type="checkbox" value="england" onchange="buildLeg()" />
+        <span class="dot"></span> England
+      </label>
+      <label class="checkbox-pill">
+        <input type="checkbox" value="wales" onchange="buildLeg()" />
+        <span class="dot"></span> Wales
+      </label>
+      <label class="checkbox-pill">
+        <input type="checkbox" value="scotland" onchange="buildLeg()" />
+        <span class="dot"></span> Scotland
+      </label>
+      <label class="checkbox-pill">
+        <input type="checkbox" value="ni" onchange="buildLeg()" />
+        <span class="dot"></span> N. Ireland
+      </label>
+      <label class="checkbox-pill">
+        <input type="checkbox" value="eu" onchange="buildLeg()" />
+        <span class="dot"></span> EU (retained)
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- Year & Number -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon">📅</div>
+    <div>
+      <div class="card-title">Year &amp; Number</div>
+    </div>
+  </div>
+
+  <div class="row-3">
+    <div class="field">
+      <label>Year from</label>
+      <input type="number" id="l-yr-from" placeholder="e.g. 1990" min="1200" max="2026" oninput="buildLeg()" />
+    </div>
+    <div class="field">
+      <label>Year to</label>
+      <input type="number" id="l-yr-to" placeholder="e.g. 2024" min="1200" max="2026" oninput="buildLeg()" />
+    </div>
+    <div class="field">
+      <label>Specific number</label>
+      <input type="number" id="l-number" placeholder="e.g. 12" min="1" oninput="buildLeg()" />
+    </div>
+  </div>
+</div>
+
+<!-- Status & version -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon">🔄</div>
+    <div>
+      <div class="card-title">Version &amp; Status</div>
+    </div>
+  </div>
+  <div class="row-2">
+    <div class="field">
+      <label>Version</label>
+      <select id="l-version" onchange="buildLeg()">
+        <option value="">Current version (default)</option>
+        <option value="enacted">As enacted / made</option>
+        <option value="prospective">Including prospective amendments</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Sort by</label>
+      <select id="l-sort" onchange="buildLeg()">
+        <option value="">Relevance</option>
+        <option value="title">Title A–Z</option>
+        <option value="year-asc">Year (oldest first)</option>
+        <option value="year-desc">Year (newest first)</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- URL preview -->
+<div class="url-preview" id="l-preview">
+  <span class="url-preview-label">URL</span>
+  <span id="l-preview-text">Fill in the fields above to generate your search URL…</span>
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" onclick="launchLeg()">
+    <span>🔍</span> Search Legislation
+  </button>
+  <button class="btn btn-secondary" onclick="copyUrl('l-preview-text')">
+    <span>📋</span> Copy URL
+  </button>
+  <button class="btn btn-ghost" onclick="clearPanel('legislation')">
+    ✕ Clear
+  </button>
+</div>
+```
+
+  </div><!-- /panel-legislation -->
+
+  <footer>
+    <p>LexSearch is an independent search helper. Data is retrieved from <a href="https://www.bailii.org" target="_blank" rel="noopener">BAILII</a> and <a href="https://www.legislation.gov.uk" target="_blank" rel="noopener">Legislation.gov.uk</a>. Not legal advice.</p>
+  </footer>
+
+</div><!-- /shell -->
+
+<script>
+  /* ─────────────────────────────────────────
+     Tab switching
+  ───────────────────────────────────────── */
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  }
+
+  /* ─────────────────────────────────────────
+     BAILII URL builder
+     https://www.bailii.org/cgi-bin/lucy_new.cgi
+  ───────────────────────────────────────── */
+  function val(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  function buildBailii() {
+    const base = 'https://www.bailii.org/cgi-bin/lucy_new.cgi';
+    const params = new URLSearchParams();
+
+    const all     = val('b-all');
+    const phrase  = val('b-phrase');
+    const any     = val('b-any');
+    const excl    = val('b-exclude');
+    const party   = val('b-party');
+    const cite    = val('b-citation');
+    const db      = val('b-db');
+    const yrFrom  = val('b-yr-from');
+    const yrTo    = val('b-yr-to');
+    const sort    = val('b-sort');
+    const results = val('b-results');
+
+    // BAILII uses "query" for full-text
+    let queryParts = [];
+    if (all)    queryParts.push(all);
+    if (phrase) queryParts.push('"' + phrase + '"');
+    if (any) {
+      const anyWords = any.split(/\s+/).filter(Boolean);
+      if (anyWords.length > 1) queryParts.push('(' + anyWords.join(' OR ') + ')');
+      else if (anyWords.length === 1) queryParts.push(anyWords[0]);
+    }
+    if (excl) {
+      excl.split(/\s+/).filter(Boolean).forEach(w => queryParts.push('-' + w));
+    }
+
+    if (queryParts.length) params.set('query', queryParts.join(' '));
+    if (party)   params.set('party', party);
+    if (cite)    params.set('citation', cite);
+    if (db)      params.set('mask_path', '/' + db);
+    if (yrFrom)  params.set('from_year', yrFrom);
+    if (yrTo)    params.set('to_year', yrTo);
+    if (sort)    params.set('sort', sort);
+    if (results) params.set('results_per_page', results);
+
+    params.set('method', 'boolean');
+
+    const hasParams = [...params.keys()].some(k => k !== 'method');
+    const url = hasParams ? base + '?' + params.toString() : null;
+
+    const prev = document.getElementById('b-preview');
+    const txt  = document.getElementById('b-preview-text');
+
+    if (url) {
+      txt.textContent = url;
+      prev.classList.add('has-url');
+      prev.dataset.url = url;
+    } else {
+      txt.textContent = 'Fill in the fields above to generate your search URL…';
+      prev.classList.remove('has-url');
+      prev.dataset.url = '';
+    }
+  }
+
+  function launchBailii() {
+    buildBailii();
+    const url = document.getElementById('b-preview').dataset.url;
+    if (url) window.open(url, '_blank', 'noopener');
+    else alert('Please enter at least one search term.');
+  }
+
+  /* ─────────────────────────────────────────
+     Legislation.gov.uk URL builder
+  ───────────────────────────────────────── */
+  function buildLeg() {
+    const base = 'https://www.legislation.gov.uk/search';
+    const params = new URLSearchParams();
+
+    const query   = val('l-query');
+    const title   = val('l-title');
+    const type    = val('l-type');
+    const yrFrom  = val('l-yr-from');
+    const yrTo    = val('l-yr-to');
+    const number  = val('l-number');
+    const version = val('l-version');
+    const sort    = val('l-sort');
+
+    // Jurisdictions
+    const jChecked = [...document.querySelectorAll('#l-jurisdiction input:checked')].map(c => c.value);
+
+    if (query)  params.set('text', query);
+    if (title)  params.set('title', title);
+    if (type)   params.set('type', type);
+    if (yrFrom) params.set('year-from', yrFrom);
+    if (yrTo)   params.set('year-to', yrTo);
+    if (number) params.set('number', number);
+    if (version && version !== '') params.set('version', version);
+    if (sort)   params.set('sort', sort);
+
+    // Legislation.gov.uk uses extent[] for jurisdiction
+    jChecked.forEach(j => params.append('extent[]', j));
+
+    const hasParams = [...params.keys()].length > 0;
+    const url = hasParams ? base + '?' + params.toString() : null;
+
+    const prev = document.getElementById('l-preview');
+    const txt  = document.getElementById('l-preview-text');
+
+    if (url) {
+      txt.textContent = url;
+      prev.classList.add('has-url');
+      prev.dataset.url = url;
+    } else {
+      txt.textContent = 'Fill in the fields above to generate your search URL…';
+      prev.classList.remove('has-url');
+      prev.dataset.url = '';
+    }
+  }
+
+  function launchLeg() {
+    buildLeg();
+    const url = document.getElementById('l-preview').dataset.url;
+    if (url) window.open(url, '_blank', 'noopener');
+    else alert('Please enter at least one search term.');
+  }
+
+  /* ─────────────────────────────────────────
+     Utilities
+  ───────────────────────────────────────── */
+  function copyUrl(elId) {
+    const text = document.getElementById(elId).textContent;
+    if (!text || text.startsWith('Fill')) { alert('No URL to copy yet.'); return; }
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = event.currentTarget;
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<span>✓</span> Copied!';
+      setTimeout(() => btn.innerHTML = orig, 1800);
+    }).catch(() => {
+      prompt('Copy this URL:', text);
+    });
+  }
+
+  function clearPanel(name) {
+    const panel = document.getElementById('panel-' + name);
+    panel.querySelectorAll('input[type="text"], input[type="number"]').forEach(el => el.value = '');
+    panel.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+    panel.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+    if (name === 'bailii') buildBailii();
+    else buildLeg();
+  }
+</script>
+
+</body>
+</html>
